@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Reforge</string>
+    <string name="a11y_desc">Reforge records taps, screens and text fields of the app you choose to analyze, only while a recording session is running. Everything stays on this device.</string>
+</resources>
