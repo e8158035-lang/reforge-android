@@ -62,10 +62,10 @@ val Good = Color(0xFF3DDC97)
 val Warn = Color(0xFFFFB84D)
 val Bad = Color(0xFFFF5C5C)
 
-sealed class Row {
-    data class H(val t: String) : Row()
-    data class L(val t: String, val c: Color = TextC) : Row()
-    data class KV(val k: String, val v: String) : Row()
+sealed class UiRow {
+    data class H(val t: String) : UiRow()
+    data class L(val t: String, val c: Color = TextC) : UiRow()
+    data class KV(val k: String, val v: String) : UiRow()
 }
 
 class MainActivity : ComponentActivity() {
@@ -251,14 +251,14 @@ fun Report(a: Analysis, onClose: () -> Unit) {
 }
 
 @Composable
-fun RowsList(rows: List<Row>) {
+fun RowsList(rows: List<UiRow>) {
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         item { Spacer(Modifier.height(8.dp)) }
         items(rows) { r ->
             when (r) {
-                is Row.H -> Text(r.t, color = Accent, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 14.dp, bottom = 2.dp))
-                is Row.L -> SelectionContainer { Text(r.t, color = r.c, fontSize = 12.sp, fontFamily = FontFamily.Monospace, lineHeight = 17.sp) }
-                is Row.KV -> Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+                is UiRow.H -> Text(r.t, color = Accent, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 14.dp, bottom = 2.dp))
+                is UiRow.L -> SelectionContainer { Text(r.t, color = r.c, fontSize = 12.sp, fontFamily = FontFamily.Monospace, lineHeight = 17.sp) }
+                is UiRow.KV -> Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
                     Text(r.k, color = Muted, fontSize = 13.sp, modifier = Modifier.width(110.dp))
                     SelectionContainer { Text(r.v, color = TextC, fontSize = 13.sp) }
                 }
@@ -268,21 +268,21 @@ fun RowsList(rows: List<Row>) {
     }
 }
 
-fun rowsFor(tab: String, a: Analysis): List<Row> {
-    val r = ArrayList<Row>()
-    fun h(t: String) = r.add(Row.H(t))
-    fun l(t: String, c: Color = TextC) = r.add(Row.L(t, c))
+fun rowsFor(tab: String, a: Analysis): List<UiRow> {
+    val r = ArrayList<UiRow>()
+    fun h(t: String) = r.add(UiRow.H(t))
+    fun l(t: String, c: Color = TextC) = r.add(UiRow.L(t, c))
     when (tab) {
         "Overview" -> {
             h("Identity")
-            r.add(Row.KV("Name", a.label)); r.add(Row.KV("Package", a.pkg)); r.add(Row.KV("Version", "${a.versionName} (${a.versionCode})"))
-            r.add(Row.KV("SDK", "min ${a.minSdk} / target ${a.targetSdk}")); r.add(Row.KV("Launcher", a.launcher.ifEmpty { "-" }))
-            r.add(Row.KV("Size", "${a.size / 1024 / 1024} MB, ${a.fileCount} files")); r.add(Row.KV("SHA-256", a.sha256)); r.add(Row.KV("Signer", a.signer))
-            h("Stack"); r.add(Row.KV("Framework", a.frameworks.joinToString("; "))); r.add(Row.KV("Libraries", a.libraries.joinToString(", ").ifEmpty { "-" }))
-            r.add(Row.KV("Obfuscated", if (a.obfuscated) "Yes" else "No"))
-            h("Counts"); r.add(Row.KV("DEX / classes", "${a.dexCount} / ${a.classCount}")); r.add(Row.KV("Methods", a.methodCount.toString()))
-            r.add(Row.KV("Activities", a.components.count { it.kind == "activity" }.toString())); r.add(Row.KV("Services", a.components.count { it.kind == "service" }.toString()))
-            r.add(Row.KV("Layouts", a.layouts.size.toString())); r.add(Row.KV("URLs", a.urls.size.toString())); r.add(Row.KV("Permissions", a.permissions.size.toString()))
+            r.add(UiRow.KV("Name", a.label)); r.add(UiRow.KV("Package", a.pkg)); r.add(UiRow.KV("Version", "${a.versionName} (${a.versionCode})"))
+            r.add(UiRow.KV("SDK", "min ${a.minSdk} / target ${a.targetSdk}")); r.add(UiRow.KV("Launcher", a.launcher.ifEmpty { "-" }))
+            r.add(UiRow.KV("Size", "${a.size / 1024 / 1024} MB, ${a.fileCount} files")); r.add(UiRow.KV("SHA-256", a.sha256)); r.add(UiRow.KV("Signer", a.signer))
+            h("Stack"); r.add(UiRow.KV("Framework", a.frameworks.joinToString("; "))); r.add(UiRow.KV("Libraries", a.libraries.joinToString(", ").ifEmpty { "-" }))
+            r.add(UiRow.KV("Obfuscated", if (a.obfuscated) "Yes" else "No"))
+            h("Counts"); r.add(UiRow.KV("DEX / classes", "${a.dexCount} / ${a.classCount}")); r.add(UiRow.KV("Methods", a.methodCount.toString()))
+            r.add(UiRow.KV("Activities", a.components.count { it.kind == "activity" }.toString())); r.add(UiRow.KV("Services", a.components.count { it.kind == "service" }.toString()))
+            r.add(UiRow.KV("Layouts", a.layouts.size.toString())); r.add(UiRow.KV("URLs", a.urls.size.toString())); r.add(UiRow.KV("Permissions", a.permissions.size.toString()))
             h("Limits of static analysis"); a.notes.forEach { l("• $it", Muted) }
         }
         "Manifest" -> {
